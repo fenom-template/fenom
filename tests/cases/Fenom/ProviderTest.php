@@ -57,6 +57,34 @@ class ProviderTest extends TestCase
         $this->provider->getLastModified("unexists.tpl");
     }
 
+    /**
+     * A directory next to the template directory whose name starts with the same
+     * characters (template -> template_outside) is outside the template directory
+     * and must not be readable through the provider.
+     */
+    public function testSiblingDirectoryWithSamePrefixIsOutside()
+    {
+        $sibling = FENOM_RESOURCES . '/template_outside';
+        if (!is_dir($sibling)) {
+            mkdir($sibling, 0777, true);
+        }
+        file_put_contents($sibling . '/secret.tpl', 'outside of template dir');
+        clearstatcache();
+        try {
+            $this->assertFalse($this->provider->templateExists('../template_outside/secret.tpl'));
+            try {
+                $this->provider->getSource('../template_outside/secret.tpl', $time);
+                $this->fail('getSource() read a file outside of the template directory');
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('not found', $e->getMessage());
+            }
+            $this->expectException(\RuntimeException::class);
+            $this->provider->getLastModified('../template_outside/secret.tpl');
+        } finally {
+            Provider::rm($sibling);
+        }
+    }
+
     public function testVerify()
     {
         $templates = array(
