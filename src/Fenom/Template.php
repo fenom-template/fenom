@@ -407,8 +407,20 @@ class Template extends Render
             return;
         } else {
             $this->_line += substr_count($source, "\n");
-            $this->_body .= "<?php\n/* {$this->_name}:{$this->_line}: {$source} */\n $code ?>";
+            $this->_body .= "<?php\n/* " . self::commentSafe("{$this->_name}:{$this->_line}: {$source}") . " */\n $code ?>";
         }
+    }
+
+    /**
+     * Make text safe to place inside a PHP block comment of the compiled code:
+     * a "*" followed by "/" would end the comment early.
+     *
+     * @param string $text
+     * @return string
+     */
+    public static function commentSafe(string $text): string
+    {
+        return str_replace('*/', '* /', $text);
     }
 
     /**
@@ -446,7 +458,7 @@ class Template extends Render
     {
         $before = $this->_before ? implode("\n", $this->_before) . "\n" : "";
         return "<?php \n" .
-        "/** Fenom template '" . $this->_name . "' compiled at " . date('Y-m-d H:i:s') . " */\n" .
+        "/** Fenom template '" . self::commentSafe($this->_name) . "' compiled at " . date('Y-m-d H:i:s') . " */\n" .
         $before . // some code 'before' template
         "return new Fenom\\Render(\$fenom, " . $this->_getClosureSource() . ", array(\n" .
         "\t'options' => {$this->_options},\n" .

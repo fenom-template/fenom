@@ -546,7 +546,7 @@ class Compiler
     {
         $block_scope = $scope->tpl->getParentScope('block');
         if (!$block_scope['use_parent']) {
-            $block_scope['use_parent'] = "/* %%parent#{$scope['name']}%% */";
+            $block_scope['use_parent'] = "/* %%parent#" . Template::commentSafe($scope['name']) . "%% */";
         }
         return $block_scope['use_parent'];
     }
