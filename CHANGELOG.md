@@ -1,6 +1,6 @@
 Changelog
 =========
-## 3.1.1 (unreleased)
+## 3.1.1 (2026-12-08)
 
 - Security: a `*/` in a tag's source, in the template name or in a `{parent}` block
   name could close the comment the compiler writes into the compiled template, and
@@ -11,6 +11,7 @@ Changelog
   with the template directory name (`templates` -> `templates_private`). Containment
   is checked against the directory plus a separator, and `Provider::verify()` applies
   the same check.
+- PHP 8.5: removed the implicit-nullable and `case ...;` deprecations; PHPUnit 10 static data providers.
 - Credits: Iefken (bughunt.dapp-normal.com) for both reports and patches.
 
 ## 3.0.0 (2023-02-23)
