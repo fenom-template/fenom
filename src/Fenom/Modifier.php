@@ -105,7 +105,7 @@ class Modifier
         switch (strtolower($type)) {
             case "url":
                 return urlencode($text);
-            case "html";
+            case "html":
                 return htmlspecialchars($text, ENT_COMPAT, $charset ?: \Fenom::$charset);
             case "js":
                 return json_encode($text, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -126,7 +126,7 @@ class Modifier
         switch (strtolower($type)) {
             case "url":
                 return urldecode($text);
-            case "html";
+            case "html":
                 return htmlspecialchars_decode($text);
             default:
                 return $text;

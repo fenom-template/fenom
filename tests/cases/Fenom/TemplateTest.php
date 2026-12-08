@@ -998,7 +998,7 @@ class TemplateTest extends TestCase
         );
     }
 
-    public function providerStatic()
+    public static function providerStatic()
     {
         return array(
 //            array('{Fenom\TemplateTest::multi x=3 y=4}', '12'),
@@ -1008,7 +1008,7 @@ class TemplateTest extends TestCase
         );
     }
 
-    public function providerStaticInvalid()
+    public static function providerStaticInvalid()
     {
         return array(
             array(

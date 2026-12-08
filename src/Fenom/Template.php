@@ -513,7 +513,7 @@ class Template extends Render
      */
     public function addDepend(Render $tpl)
     {
-        $this->_depends[$tpl->getScm()][$tpl->getBaseName()] = $tpl->getTime();
+        $this->_depends[$tpl->getScm() ?? ''][$tpl->getBaseName()] = $tpl->getTime();
     }
 
     /**
