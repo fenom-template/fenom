@@ -763,10 +763,10 @@ class Fenom
     /**
      * Modifier autoloader
      * @param string $modifier
-     * @param Template $template
+     * @param Template|null $template
      * @return string|null
      */
-    protected function _loadModifier(string $modifier, Fenom\Template $template): ?string
+    protected function _loadModifier(string $modifier, ?Fenom\Template $template): ?string
     {
         return null;
     }
@@ -790,10 +790,10 @@ class Fenom
     /**
      * Tags autoloader
      * @param string $tag
-     * @param Fenom\Template $template
+     * @param Template|null $template
      * @return array|null
      */
-    protected function _loadTag(string $tag, Template $template): ?array
+    protected function _loadTag(string $tag, ?Template $template): ?array
     {
         return null;
     }
