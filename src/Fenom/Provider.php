@@ -147,11 +147,22 @@ class Provider implements ProviderInterface
     protected function _getTemplatePath(string $tpl): string
     {
         $path = realpath($this->_path . "/" . $tpl);
-        if ($path && str_starts_with($path, $this->_path)) {
+        if ($path && $this->_isInside($path)) {
             return $path;
         } else {
             throw new \RuntimeException("Template $tpl not found");
         }
+    }
+
+    /**
+     * Check that a resolved path is inside the template directory.
+     * The trailing separator matters: /path/templates_other starts with /path/templates too.
+     * @param string $path real path
+     * @return bool
+     */
+    protected function _isInside(string $path): bool
+    {
+        return str_starts_with($path, rtrim($this->_path, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
     }
 
     /**
@@ -160,7 +171,7 @@ class Provider implements ProviderInterface
      */
     public function templateExists(string $tpl): bool
     {
-        return ($path = realpath($this->_path . "/" . $tpl)) && str_starts_with($path, $this->_path);
+        return ($path = realpath($this->_path . "/" . $tpl)) && $this->_isInside($path);
     }
 
     /**
@@ -172,11 +183,14 @@ class Provider implements ProviderInterface
     public function verify(array $templates): bool
     {
         foreach ($templates as $template => $mtime) {
-            $template = $this->_path . '/' . $template;
-            if($this->_clear_cache) {
-                clearstatcache(true, $template);
+            $path = realpath($this->_path . '/' . $template);
+            if (!$path || !$this->_isInside($path)) {
+                return false;
             }
-            if (@filemtime($template) != $mtime) {
+            if($this->_clear_cache) {
+                clearstatcache(true, $path);
+            }
+            if (filemtime($path) != $mtime) {
                 return false;
             }
 
