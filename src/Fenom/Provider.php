@@ -183,11 +183,14 @@ class Provider implements ProviderInterface
     public function verify(array $templates): bool
     {
         foreach ($templates as $template => $mtime) {
-            $template = $this->_path . '/' . $template;
-            if($this->_clear_cache) {
-                clearstatcache(true, $template);
+            $path = realpath($this->_path . '/' . $template);
+            if (!$path || !$this->_isInside($path)) {
+                return false;
             }
-            if (@filemtime($template) != $mtime) {
+            if($this->_clear_cache) {
+                clearstatcache(true, $path);
+            }
+            if (filemtime($path) != $mtime) {
                 return false;
             }
 

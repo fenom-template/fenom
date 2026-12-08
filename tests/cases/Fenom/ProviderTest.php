@@ -85,6 +85,25 @@ class ProviderTest extends TestCase
         }
     }
 
+    /**
+     * verify() must not report a sibling directory's file as an unchanged template.
+     */
+    public function testVerifyRejectsSiblingDirectory()
+    {
+        $sibling = FENOM_RESOURCES . '/template_outside';
+        if (!is_dir($sibling)) {
+            mkdir($sibling, 0777, true);
+        }
+        file_put_contents($sibling . '/secret.tpl', 'outside of template dir');
+        clearstatcache();
+        try {
+            $templates = array('../template_outside/secret.tpl' => filemtime($sibling . '/secret.tpl'));
+            $this->assertFalse($this->provider->verify($templates));
+        } finally {
+            Provider::rm($sibling);
+        }
+    }
+
     public function testVerify()
     {
         $templates = array(
