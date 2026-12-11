@@ -94,6 +94,36 @@ class FenomTest extends \Fenom\TestCase
         $this->assertSame("Custom template (new)", $this->fenom->fetch('custom.tpl', array()));
     }
 
+    public function testAutoReloadFromCompiledCache()
+    {
+        $this->fenom->setOptions(Fenom::AUTO_RELOAD);
+        $this->fenom->getProvider()->setClearCachedStats();
+
+        $this->tpl('custom.tpl', 'Custom template');
+        $this->assertSame(
+            'Custom template',
+            $this->fenom->fetch('custom.tpl')
+        );
+
+        usleep(1.5e6);
+
+        $this->tpl('custom.tpl', 'Custom template (new)');
+
+        // Simulate the next PHP request: the in-memory template cache is empty,
+        // while the previously compiled template still exists on disk.
+        $fenom = Fenom::factory(
+            FENOM_RESOURCES . '/template',
+            $this->getCompilePath(),
+            Fenom::AUTO_RELOAD
+        );
+        $fenom->getProvider()->setClearCachedStats();
+
+        $this->assertSame(
+            'Custom template (new)',
+            $fenom->fetch('custom.tpl')
+        );
+    }
+
     public function testForceCompile()
     {
         $this->fenom->setOptions(Fenom::FORCE_COMPILE);

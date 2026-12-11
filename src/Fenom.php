@@ -1126,6 +1126,8 @@ class Fenom
                 return $tpl;
             } else if ($compiled) {
                 return $compiled;
+            } else {
+                return $this->compile($template, true, $opts);
             }
         }
         throw new CompileException("failed to store cache of " . var_export($template, true) .
